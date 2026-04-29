@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Search, Filter, Plus, ChevronLeft, ChevronRight, Zap, GripVertical, X, UserCog, Printer } from 'lucide-react';
-import { Block } from '../types';
+import { Block, User } from '../types';
 
 interface SchedulerProps {
   blocks: Block[];
   setBlocks: (blocks: Block[]) => void;
+  currentUser: User;
 }
 
-export default function Scheduler({ blocks, setBlocks }: SchedulerProps) {
+export default function Scheduler({ blocks, setBlocks, currentUser }: SchedulerProps) {
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
   const times = [
     { id: 'm1', label: 'Morning 1', span: '08:00-09:30', val: '8 AM' },
@@ -95,14 +96,18 @@ export default function Scheduler({ blocks, setBlocks }: SchedulerProps) {
             <UserCog className="w-4 h-4" />
             <span>Faculty Preferences</span>
           </button>
-          <button onClick={() => setIsDrawerOpen(true)} className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition shadow-sm active:scale-95">
-            <Plus className="w-4 h-4" />
-            <span>Add Class</span>
-          </button>
-          <button onClick={() => alert('Running Auto-Scheduler Module with soft constraints...')} className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm active:scale-95">
-            <Zap className="w-4 h-4" />
-            <span>Auto-Schedule All</span>
-          </button>
+          {currentUser.role === 'admin' && (
+            <>
+              <button onClick={() => setIsDrawerOpen(true)} className="flex items-center space-x-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition shadow-sm active:scale-95">
+                <Plus className="w-4 h-4" />
+                <span>Add Class</span>
+              </button>
+              <button onClick={() => alert('Running Auto-Scheduler Module with soft constraints...')} className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition shadow-sm active:scale-95">
+                <Zap className="w-4 h-4" />
+                <span>Auto-Schedule All</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
@@ -187,22 +192,24 @@ export default function Scheduler({ blocks, setBlocks }: SchedulerProps) {
                         return (
                           <td 
                             key={`${d}-${t.id}`} 
-                            className={`border border-gray-300 p-1.5 align-top h-28 relative transition-colors ${isDragOver ? 'bg-indigo-50 border-indigo-200 border-2' : 'bg-white'}`}
-                            onDragOver={(e) => handleDragOver(e, d, t.id)}
-                            onDragLeave={handleDragLeave}
-                            onDrop={(e) => handleDrop(e, d, t.id)}
+                            className={`border border-gray-300 p-1.5 align-top h-28 relative transition-colors ${isDragOver && currentUser.role === 'admin' ? 'bg-indigo-50 border-indigo-200 border-2' : 'bg-white'}`}
+                            onDragOver={(e) => currentUser.role === 'admin' ? handleDragOver(e, d, t.id) : undefined}
+                            onDragLeave={currentUser.role === 'admin' ? handleDragLeave : undefined}
+                            onDrop={(e) => currentUser.role === 'admin' ? handleDrop(e, d, t.id) : undefined}
                           >
                             {block && (
                               <div 
-                                className={`rounded-md border p-2 shadow-sm cursor-grab active:cursor-grabbing w-full h-full flex flex-col justify-between ${block.color}`}
-                                draggable
-                                onDragStart={() => handleDragStart(block)}
-                                onDragEnd={() => setDraggedBlock(null)}
+                                className={`rounded-md border p-2 shadow-sm ${currentUser.role === 'admin' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'} w-full h-full flex flex-col justify-between ${block.color}`}
+                                draggable={currentUser.role === 'admin'}
+                                onDragStart={(e) => currentUser.role === 'admin' ? handleDragStart(block) : e.preventDefault()}
+                                onDragEnd={() => currentUser.role === 'admin' ? setDraggedBlock(null) : undefined}
                               >
                                 <div>
                                   <div className="flex items-start justify-between">
                                     <h4 className="text-sm font-bold leading-tight line-clamp-2">{block.title}</h4>
-                                    <GripVertical className="w-4 h-4 opacity-40 flex-shrink-0 mt-0.5 cursor-grab" />
+                                    {currentUser.role === 'admin' && (
+                                      <GripVertical className="w-4 h-4 opacity-40 flex-shrink-0 mt-0.5 cursor-grab" />
+                                    )}
                                   </div>
                                   <p className="text-xs font-medium opacity-80 mt-1 line-clamp-1">{block.faculty}</p>
                                 </div>
@@ -350,7 +357,9 @@ export default function Scheduler({ blocks, setBlocks }: SchedulerProps) {
               
               <div className="p-6 border-t border-gray-100 bg-gray-50 flex space-x-3">
                 <button onClick={() => setIsPreferencesOpen(false)} className="flex-1 px-4 py-2.5 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition-colors active:scale-95">Cancel</button>
-                <button onClick={() => { setIsPreferencesOpen(false); alert('Preferences saved! Engine will use these as soft constraints.'); setPreferences({faculty:'', timePreference:'Morning', roomType:'Lecture Hall'}); }} className="flex-1 px-4 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors active:scale-95 shadow-sm">Save Preferences</button>
+                {currentUser.role === 'admin' && (
+                  <button onClick={() => { setIsPreferencesOpen(false); alert('Preferences saved! Engine will use these as soft constraints.'); setPreferences({faculty:'', timePreference:'Morning', roomType:'Lecture Hall'}); }} className="flex-1 px-4 py-2.5 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition-colors active:scale-95 shadow-sm">Save Preferences</button>
+                )}
               </div>
             </motion.div>
           </>

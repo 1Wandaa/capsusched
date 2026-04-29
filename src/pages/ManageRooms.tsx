@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Search, Plus, Filter, Edit, Trash2, X } from 'lucide-react';
-import { Room } from '../types';
+import { Room, User } from '../types';
 
 interface ManageRoomsProps {
   rooms: Room[];
   setRooms: (rooms: Room[]) => void;
+  currentUser: User;
 }
 
-export default function ManageRooms({ rooms, setRooms }: ManageRoomsProps) {
+export default function ManageRooms({ rooms, setRooms, currentUser }: ManageRoomsProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -63,9 +64,11 @@ export default function ManageRooms({ rooms, setRooms }: ManageRoomsProps) {
           <h1 className="text-2xl font-bold text-slate-800">Room Management</h1>
           <p className="text-slate-500 text-sm mt-1">Manage university rooms and capacity</p>
         </div>
-        <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-          <Plus className="w-4 h-4" /> Add Room
-        </button>
+        {currentUser.role === 'admin' && (
+          <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Room
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1">
@@ -101,7 +104,9 @@ export default function ManageRooms({ rooms, setRooms }: ManageRoomsProps) {
                 <th className="px-6 py-4 font-semibold">Type</th>
                 <th className="px-6 py-4 font-semibold">Building</th>
                 <th className="px-6 py-4 font-semibold text-center">Capacity</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                {currentUser.role === 'admin' && (
+                  <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -116,10 +121,12 @@ export default function ManageRooms({ rooms, setRooms }: ManageRoomsProps) {
                   </td>
                   <td className="px-6 py-4 text-gray-600">{room.building}</td>
                   <td className="px-6 py-4 text-gray-600 text-center">{room.capacity}</td>
-                  <td className="px-6 py-4 text-right">
-                    <button onClick={() => handleOpenModal(room)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
-                    <button onClick={() => handleDelete(room.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
-                  </td>
+                  {currentUser.role === 'admin' && (
+                    <td className="px-6 py-4 text-right">
+                      <button onClick={() => handleOpenModal(room)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
+                      <button onClick={() => handleDelete(room.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {filteredRooms.length === 0 && (

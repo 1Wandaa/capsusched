@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Search, Plus, Filter, Edit, Trash2, X } from 'lucide-react';
-import { Subject, Faculty } from '../types';
+import { Subject, Faculty, User } from '../types';
 
 interface ManageSubjectsProps {
   subjects: Subject[];
   setSubjects: (subjects: Subject[]) => void;
   faculty: Faculty[];
   setFaculty: (faculty: Faculty[]) => void;
+  currentUser: User;
 }
 
-export default function ManageSubjects({ subjects, setSubjects, faculty, setFaculty }: ManageSubjectsProps) {
+export default function ManageSubjects({ subjects, setSubjects, faculty, setFaculty, currentUser }: ManageSubjectsProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDept, setFilterDept] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -103,9 +104,11 @@ export default function ManageSubjects({ subjects, setSubjects, faculty, setFacu
           <h1 className="text-2xl font-bold text-slate-800">Subject Management</h1>
           <p className="text-slate-500 text-sm mt-1">Manage course offerings and unit loads</p>
         </div>
-        <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-          <Plus className="w-4 h-4" /> Add Subject
-        </button>
+        {currentUser.role === 'admin' && (
+          <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Subject
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1">
@@ -142,7 +145,9 @@ export default function ManageSubjects({ subjects, setSubjects, faculty, setFacu
                 <th className="px-6 py-4 font-semibold">Type</th>
                 <th className="px-6 py-4 font-semibold">Department</th>
                 <th className="px-6 py-4 font-semibold">Assigned Faculty</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                {currentUser.role === 'admin' && (
+                  <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -172,10 +177,12 @@ export default function ManageSubjects({ subjects, setSubjects, faculty, setFacu
                         <span className="text-xs text-gray-400 italic">None</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
-                      <button onClick={() => handleOpenModal(subject)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
-                      <button onClick={() => handleDelete(subject.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
-                    </td>
+                    {currentUser.role === 'admin' && (
+                      <td className="px-6 py-4 text-right">
+                        <button onClick={() => handleOpenModal(subject)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
+                        <button onClick={() => handleDelete(subject.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

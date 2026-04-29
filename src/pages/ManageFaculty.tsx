@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Search, Plus, Filter, Edit, Trash2, X } from 'lucide-react';
-import { Faculty, Subject } from '../types';
+import { Faculty, Subject, User } from '../types';
 
 interface ManageFacultyProps {
   faculty: Faculty[];
   setFaculty: (faculty: Faculty[]) => void;
   subjects: Subject[];
+  currentUser: User;
 }
 
-export default function ManageFaculty({ faculty, setFaculty, subjects }: ManageFacultyProps) {
+export default function ManageFaculty({ faculty, setFaculty, subjects, currentUser }: ManageFacultyProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDept, setFilterDept] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -71,9 +72,11 @@ export default function ManageFaculty({ faculty, setFaculty, subjects }: ManageF
           <h1 className="text-2xl font-bold text-slate-800">Faculty Profiles</h1>
           <p className="text-slate-500 text-sm mt-1">Manage university faculty members and their teaching loads</p>
         </div>
-        <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-          <Plus className="w-4 h-4" /> Add Faculty
-        </button>
+        {currentUser.role === 'admin' && (
+          <button onClick={() => handleOpenModal()} className="bg-[#0088CC] hover:bg-[#006699] text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <Plus className="w-4 h-4" /> Add Faculty
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden flex flex-col flex-1">
@@ -109,7 +112,9 @@ export default function ManageFaculty({ faculty, setFaculty, subjects }: ManageF
                 <th className="px-6 py-4 font-semibold">Department</th>
                 <th className="px-6 py-4 font-semibold text-center">Max Hours</th>
                 <th className="px-6 py-4 font-semibold">Status</th>
-                <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                {currentUser.role === 'admin' && (
+                  <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -131,10 +136,12 @@ export default function ManageFaculty({ faculty, setFaculty, subjects }: ManageF
                       {person.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-right">
-                    <button onClick={() => handleOpenModal(person)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
-                    <button onClick={() => handleDelete(person.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
-                  </td>
+                  {currentUser.role === 'admin' && (
+                    <td className="px-6 py-4 text-right">
+                      <button onClick={() => handleOpenModal(person)} className="text-blue-600 hover:text-blue-800 p-2"><Edit className="w-4 h-4" /></button>
+                      <button onClick={() => handleDelete(person.id)} className="text-red-600 hover:text-red-800 p-2"><Trash2 className="w-4 h-4" /></button>
+                    </td>
+                  )}
                 </tr>
               ))}
               {filteredFaculty.length === 0 && (

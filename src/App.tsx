@@ -59,11 +59,11 @@ export default function App() {
         <Header currentUser={currentUser} />
         <main className="flex-1 overflow-y-auto p-6 md:p-8 flex flex-col transition-all duration-300 print:overflow-visible print:p-0">
           {currentView === 'dashboard' && <Dashboard setCurrentView={setCurrentView} rooms={rooms} faculty={faculty} blocks={blocks} />}
-          {currentView === 'scheduler' && <Scheduler blocks={blocks} setBlocks={setBlocks} />}
+          {currentView === 'scheduler' && <Scheduler blocks={blocks} setBlocks={setBlocks} currentUser={currentUser} />}
           {currentView === 'reports' && <IsoReports />}
-          {currentView === 'rooms' && <ManageRooms rooms={rooms} setRooms={setRooms} />}
-          {currentView === 'faculty' && <ManageFaculty faculty={faculty} setFaculty={setFaculty} subjects={subjects} />}
-          {currentView === 'subjects' && <ManageSubjects subjects={subjects} setSubjects={setSubjects} faculty={faculty} setFaculty={setFaculty} />}
+          {currentView === 'rooms' && <ManageRooms rooms={rooms} setRooms={setRooms} currentUser={currentUser} />}
+          {currentView === 'faculty' && <ManageFaculty faculty={faculty} setFaculty={setFaculty} subjects={subjects} currentUser={currentUser} />}
+          {currentView === 'subjects' && <ManageSubjects subjects={subjects} setSubjects={setSubjects} faculty={faculty} setFaculty={setFaculty} currentUser={currentUser} />}
           {currentView === 'users' && <ManageUsers />}
           {['conflicts', 'settings'].includes(currentView) && (
             <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500">
